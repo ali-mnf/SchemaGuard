@@ -1,0 +1,12 @@
+{
+  "users-json-topic|JSON_SCHEMA" : {
+    "version" : 1,
+    "checksum" : "5087b45f88726f1a2ca07f75f29d0b5b50b6dac52a44017f61f171dd0dfff495",
+    "format" : "JSON_SCHEMA"
+  },
+  "sg-test-1" : {
+    "version" : 1,
+    "checksum" : "98ae0600ad8db5a0de8d8ccce208e6457bfcb3710389ede869414acc6448d152",
+    "format" : null
+  }
+}
