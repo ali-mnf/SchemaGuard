@@ -9,6 +9,7 @@ import java.util.Optional;
 
 /** Responsible purely for reading/writing schema bytes. */
 public interface SchemaStore {
+
     /** Persist a new immutable snapshot for (topic, format, version). */
     Path writeSnapshot(String topic, SchemaFormatEnum format, int version, Path sourcePath);
 

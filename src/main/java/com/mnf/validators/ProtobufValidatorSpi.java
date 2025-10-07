@@ -30,12 +30,12 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
             Descriptors.Descriptor descriptor = loadDescriptorCached(schemaHandle, fullName);
             DynamicMessage.Builder builder = DynamicMessage.newBuilder(descriptor);
 
-            // 1) Try binary protobuf
+
             try {
                 builder.clear().mergeFrom(payload);
                 return ValidationResult.ok();
             } catch (Exception binErr) {
-                // 2) Fallback: JSON → DynamicMessage (dev-friendly)
+
                 try {
                     String json = new String(payload, StandardCharsets.UTF_8);
                     JsonFormat.parser().ignoringUnknownFields().merge(json, builder);
@@ -55,12 +55,7 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
     @Override
     public ValidationResult checkCompatibility(SchemaHandle<InputStream> previous,
                                                SchemaHandle<InputStream> next) {
-        // BACKWARD compatibility: the NEW schema should be able to read OLD data.
-        // Heuristics:
-        //  - For every field number in OLD:
-        //      * must exist in NEW with same type + label (singular/repeated)
-        //  - For enums used in fields:
-        //      * every OLD enum value number must exist in NEW
+
         try {
             Descriptors.Descriptor prev = loadDescriptorCached(previous, previous.id());
             Descriptors.Descriptor nxt = loadDescriptorCached(next, next.id());
@@ -70,7 +65,6 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
             Map<Integer, Descriptors.FieldDescriptor> prevByNum = indexByNumber(prev.getFields());
             Map<Integer, Descriptors.FieldDescriptor> nextByNum = indexByNumber(nxt.getFields());
 
-            // fields present in old must remain compatible in new
             for (var entry : prevByNum.entrySet()) {
                 int num = entry.getKey();
                 var oldF = entry.getValue();
@@ -79,15 +73,14 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
                     problems.add("Field number removed: " + num + " (" + oldF.getFullName() + ")");
                     continue;
                 }
-                // label (repeated vs singular)
                 if (oldF.isRepeated() != newF.isRepeated()) {
                     problems.add("Field label changed at #" + num + ": repeated=" + oldF.isRepeated() + " -> " + newF.isRepeated());
                 }
-                // type
+
                 if (oldF.getJavaType() != newF.getJavaType()) {
                     problems.add("Field type changed at #" + num + ": " + oldF.getJavaType() + " -> " + newF.getJavaType());
                 }
-                // if enum, ensure all old enum numbers still exist
+
                 if (oldF.getJavaType() == Descriptors.FieldDescriptor.JavaType.ENUM) {
                     var oldEnum = oldF.getEnumType();
                     var newEnum = newF.getEnumType();
@@ -99,7 +92,7 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
                         problems.add("Enum values removed for field #" + num + " (" + oldF.getFullName() + "): " + missing);
                     }
                 }
-                // if message, you could recurse (optional, keep simple for now)
+
             }
 
             if (problems.isEmpty()) return ValidationResult.ok();
@@ -110,7 +103,7 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
         }
     }
 
-    // --------- helpers
+
 
     private static Map<Integer, Descriptors.FieldDescriptor> indexByNumber(List<Descriptors.FieldDescriptor> fields) {
         Map<Integer, Descriptors.FieldDescriptor> map = new HashMap<>(fields.size() * 2);
@@ -119,7 +112,7 @@ public class ProtobufValidatorSpi implements SchemaValidatorSpi<InputStream> {
     }
 
     private static Descriptors.Descriptor loadDescriptorCached(SchemaHandle<InputStream> handle, String fullName) {
-        // If you can expose a checksum from handle or registry, prefer key "proto:<id>:<checksum>"
+
         String key = "proto:" + handle.id();
         return SchemaCache.get(key, () -> {
             try (InputStream in = handle.source().open()) {

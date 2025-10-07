@@ -53,7 +53,7 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
         this(null, Paths.get("data"), Paths.get("schema"));
     }
 
-    /** Constructor with custom dirs (handy for tests / monorepos). */
+
     public FileBasedSchemaRegistry(CompatibilityChecker checker, Path dataDir, Path schemaRoot) {
         this.checker = checker;
         this.dataDir = Objects.requireNonNull(dataDir, "dataDir");
@@ -70,7 +70,6 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
         loadRegistry();
     }
 
-    /** Overloaded constructor: skip checker (tests or quick usage). */
     public FileBasedSchemaRegistry(Path dataDir, Path schemaRoot) {
         this(null, dataDir, schemaRoot);
     }
@@ -81,7 +80,6 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
         return registerSchema(topic, handle.format(), schemaPath);
     }
 
-    /** Register (or bump) schema for (topic,format); returns new/current version. */
     public int registerSchema(String topic, SchemaFormatEnum format, Path schemaPath) {
         Objects.requireNonNull(topic, "topic");
         Objects.requireNonNull(format, "format");
@@ -101,11 +99,10 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
             TopicMeta meta = topics.get(k);
 
             if (meta != null && newChecksum.equals(meta.checksum)) {
-                System.out.println("ℹ️ Schema unchanged for '" + topic + "' (" + format + "). Keeping v" + meta.version);
+                System.out.println("ℹSchema unchanged for '" + topic + "' (" + format + "). Keeping v" + meta.version);
                 return meta.version;
             }
 
-            // Run compatibility check against previous snapshot, if any
             if (meta != null) {
                 Path prev = snapshotPath(topic, format, meta.version);
                 ensureCompatible(prev, schemaPath, format);
@@ -128,7 +125,7 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
             }
 
             saveRegistryAtomic();
-            System.out.println("📌 Registered '" + topic + "' (" + format + ") as v" + newVersion);
+            System.out.println("Registered '" + topic + "' (" + format + ") as v" + newVersion);
             return newVersion;
         }
     }
@@ -145,7 +142,6 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
         return m == null ? null : m.checksum;
     }
 
-    /** vX helper. */
     public String currentVersionTag(String topic, SchemaFormatEnum format) {
         return "v" + getSchemaVersion(topic, format);
     }
@@ -189,7 +185,6 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
         }
     }
 
-    // ---------- internals ----------
 
     private void ensureCompatible(Path previous, Path next, SchemaFormatEnum format) {
         if (checker == null) return;
@@ -231,7 +226,7 @@ public class FileBasedSchemaRegistry implements  SchemaRegistry{
                     mapper.readValue(registryFile.toFile(), new TypeReference<Map<String, TopicMeta>>() {});
             topics.clear();
             topics.putAll(loaded);
-            System.out.println("📂 Loaded schema registry from " + registryFile);
+            System.out.println("Loaded schema registry from " + registryFile);
         } catch (IOException e) {
             throw new RuntimeException("Failed to load registry " + registryFile, e);
         }

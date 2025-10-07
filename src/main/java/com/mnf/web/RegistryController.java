@@ -17,11 +17,20 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+
+
+/**
+ * Example Spring Boot REST controller demonstrating how to use SchemaGuard
+ * for schema registration and validation.
+ *
+ * Not part of the core library.
+ */
+
+
 @RestController
 @RequestMapping("/api/schema")
 public class RegistryController {
 
-    // In a real app, wire these via @Configuration and constructor injection
     private final SchemaRegistry registry;
     private final SchemaGuardFacade facade;
 

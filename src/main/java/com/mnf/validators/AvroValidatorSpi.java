@@ -38,7 +38,7 @@ public class AvroValidatorSpi implements SchemaValidatorSpi<InputStream> {
                 reader.read(null, decoder);
                 return ValidationResult.ok();
             } catch (Exception binErr) {
-                // Fallback to JSON (dev-friendly)
+                // Fallback to JSON
                 try {
                     var reader  = new GenericDatumReader<>(avroSchema);
                     var json    = new String(payload, StandardCharsets.UTF_8);
@@ -78,7 +78,6 @@ public class AvroValidatorSpi implements SchemaValidatorSpi<InputStream> {
         }
     }
 
-    // ---- helpers
 
     private static ValidationResult checkOne(Schema reader, Schema writer) {
         var res = SchemaCompatibility.checkReaderWriterCompatibility(reader, writer);
@@ -91,7 +90,7 @@ public class AvroValidatorSpi implements SchemaValidatorSpi<InputStream> {
     }
 
     private static Schema loadSchemaCached(SchemaHandle<InputStream> handle) {
-        // Key can include handle id + a checksum if you have it; here we use id+format for simplicity.
+
         String key = "avro:" + handle.id();
         return SchemaCache.get(key, () -> {
             try (InputStream in = handle.source().open()) {
